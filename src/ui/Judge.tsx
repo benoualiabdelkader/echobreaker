@@ -4,7 +4,7 @@ import { cat, ICON } from "../names";
 import { L, put, useApp } from "../state";
 import { Icon } from "./kit";
 
-const some = <T,>(a: T[], n: number) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x.slice(0, n); };
+export const some = <T,>(a: T[], n: number) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x.slice(0, n); };
 export const deal = () => put({ order: some([...some(POSTS.filter((p) => p.tricky), 6), ...some(POSTS.filter((p) => !p.tricky), 6)], 12).map((p) => p.id), judged: {} });
 const LOUD = rank(POSTS, NOTHING, PLATFORM);
 export function Judge() {

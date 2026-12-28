@@ -1,6 +1,7 @@
 import { POSTS } from "../core/engine";
 import { cat, ICON } from "../names";
 import { L, useApp } from "../state";
+import { Board } from "./Live";
 import { Icon } from "./kit";
 
 export function ClassRoom() {
@@ -17,7 +18,7 @@ export function ClassRoom() {
     ["15", L("Play three rounds", "Jouer trois tours", "العبوا ثلاث جولات"), L("Publish, rank, check, write down.", "Publier, classer, vérifier, noter.", "انشر، رتّب، تحقق، سجّل.")],
     ["10", L("Show the hidden list", "Montrer la liste cachée", "أظهر القائمة المخفية"), L("“This is what the class saw, and you never did.” Then open the machine together.", "« Voici ce que la classe a vu, et pas vous. » Puis ouvrez la machine ensemble.", "«هذا ما رآه القسم ولم تره أنت». ثم افتحوا الآلة معا.")],
   ];
-  return <main className="wrap class"><div className="noprint"><h1>{L("Thirty minutes, one bubble.", "Trente minutes, une bulle.", "ثلاثون دقيقة، فقاعة واحدة.")}</h1><ol className="steps">{steps.map(([m, h, p]) => <li key={h}><b>{m}<small>{L("min", "min", "د")}</small></b><div><h2>{h}</h2><p>{p}</p></div></li>)}</ol>
+  return <main className="wrap class"><div className="noprint"><h1>{L("Thirty minutes, one bubble.", "Trente minutes, une bulle.", "ثلاثون دقيقة، فقاعة واحدة.")}</h1><Board /><ol className="steps">{steps.map(([m, h, p]) => <li key={h}><b>{m}<small>{L("min", "min", "د")}</small></b><div><h2>{h}</h2><p>{p}</p></div></li>)}</ol>
     <h2>{L("Five roles", "Cinq rôles", "خمسة أدوار")}</h2><ul className="roles">{roles.map(([i, h, p]) => <li key={h}><Icon n={i} duo /><h3>{h}</h3><p>{p}</p></li>)}</ul>
     <p className="win">{L("The machine and the creator win if the user takes three manipulative cards. The user and the checker win if they catch two and see four topics.", "La machine et le créateur gagnent si l'utilisateur garde trois cartes manipulatrices. L'utilisateur et le vérificateur gagnent s'ils en attrapent deux et voient quatre sujets.", "تفوز الآلة وصانع المحتوى إذا أخذ المستخدم ثلاث بطاقات متلاعبة. ويفوز المستخدم والمدقق إذا كشفا اثنتين ورأيا أربعة مواضيع.")}</p>
     <div className="row"><h2>{L("Twelve cards", "Douze cartes", "اثنتا عشرة بطاقة")}</h2><button className="act" onClick={() => print()}><Icon n="printer" />{L("Print the cards", "Imprimer les cartes", "اطبع البطاقات")}</button></div></div>

@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from "react";
 import { learn, next, NOTHING, PLATFORM, byId, type Lang, type Signal, type Taste, type Weights } from "./core/engine";
+import type { Seat } from "./cloud/live";
 export type Tab = "feed" | "lab" | "judge" | "back" | "class";
-interface State { lang: Lang; tab: Tab; shown: string[]; did: Record<string, Signal[]>; taste: Taste; closedAt: number | null; weights: Weights; judged: Record<string, boolean>; order: string[]; done: string[]; ai: boolean; msg: { text: string; undo?: () => void } | null }
+interface State { lang: Lang; tab: Tab; shown: string[]; did: Record<string, Signal[]>; taste: Taste; closedAt: number | null; weights: Weights; judged: Record<string, boolean>; order: string[]; done: string[]; ai: boolean; account: boolean; /** a code waiting to be used */ enter: string | null; /** this group's place in a live round */ seat: Seat | null; msg: { text: string; undo?: () => void } | null }
 const KEY = "echobreaker.v2", old = ((): Partial<State> => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return {}; } })(), start = () => next([], NOTHING, PLATFORM, 3), kept = old.shown?.every((id) => byId(id)) && old.shown.length ? old : { ...old, shown: undefined, did: undefined, taste: undefined, closedAt: undefined };
-let state: State = { lang: old.lang ?? (/^ar/.test(navigator.language) ? "ar" : /^fr/.test(navigator.language) ? "fr" : "en"), tab: "feed", shown: kept.shown ?? start(), did: kept.did ?? {}, taste: kept.taste ?? NOTHING, closedAt: kept.closedAt ?? null, weights: { ...PLATFORM, ...old.weights }, judged: old.judged ?? {}, order: old.order ?? [], done: old.done ?? [], ai: false, msg: null };
+const enter = new URLSearchParams(location.search).get("round");
+let state: State = { lang: old.lang ?? (/^ar/.test(navigator.language) ? "ar" : /^fr/.test(navigator.language) ? "fr" : "en"), tab: enter || old.seat ? "judge" : "feed", shown: kept.shown ?? start(), did: kept.did ?? {}, taste: kept.taste ?? NOTHING, closedAt: kept.closedAt ?? null, weights: { ...PLATFORM, ...old.weights }, judged: old.judged ?? {}, order: old.order ?? [], done: old.done ?? [], ai: false, account: false, enter, seat: old.seat ?? null, msg: null };
 const subs = new Set<() => void>(); export const get = () => state;
-export function put(p: Partial<State>) { state = { ...state, ...p }; const { ai: _, msg: __, tab: ___, ...keep } = state; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch { /* storage is off: the app still works */ } subs.forEach((f) => f()); }
+export function put(p: Partial<State>) { state = { ...state, ...p }; const { ai: _, msg: __, tab: ___, account: ____, enter: _____, ...keep } = state; try { localStorage.setItem(KEY, JSON.stringify(keep)); } catch { /* storage is off: the app still works */ } subs.forEach((f) => f()); }
 export const useApp = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, get);
 export const L = (en: string, fr: string, ar: string) => ({ en, fr, ar })[state.lang];
 let timer = 0; export function say(text: string, undo?: () => void) { clearTimeout(timer); put({ msg: { text, undo } }); timer = window.setTimeout(() => put({ msg: null }), 6000); }
