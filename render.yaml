@@ -1,9 +1,7 @@
-# Render Blueprint Configuration for EchoBreaker
-# https://render.com/docs/blueprint-spec
-
+# Optional second address. The main site is built by GitHub Actions.
 services:
   - type: web
     name: echobreaker-mil
     runtime: static
-    buildCommand: ""
-    staticPublishPath: .
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist

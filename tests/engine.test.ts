@@ -1,0 +1,12 @@
+import { expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { bubble, byId, CALM, CATS, learn, next, NOTHING, parts, PLATFORM, play, POSTS, rank, score } from "../src/core/engine";
+it("has whole posts in three languages, each with its picture", () => { expect(new Set(POSTS.map((p) => p.id)).size).toBe(POSTS.length); for (const p of POSTS) { for (const l of ["en", "fr", "ar"] as const) for (const k of ["h", "b", "n"] as const) expect(p[l][k].length, p.id + l + k).toBeGreaterThan(8); expect(p.ar.h).toMatch(/[\u0600-\u06ff]/); expect(existsSync(`public/img/${p.id}.webp`), p.id).toBe(true); } });
+it("keeps the first version's formula", () => { const p = byId("001"), x = parts(p, NOTHING, []); expect(score(x, PLATFORM)).toBeCloseTo((0.4 * 0.5 + 0.3 * 0.5 + 0.2 * 0.5 + 0.1 * (1 - 1 / 24)) * 100, 6); });
+it("puts loud posts first when it knows nothing", () => { const top = rank(POSTS, NOTHING, PLATFORM).slice(0, 10).map((r) => r.post); expect(top.filter((p) => p.tricky).length).toBeGreaterThanOrEqual(6); });
+it("unlearns what is undone", () => { const t = learn(learn(NOTHING, byId("043"), "like"), byId("043"), "like", -1); expect(Object.values(t.cats).every((v) => v === 0)).toBe(true); });
+it("never serves a post twice, and stops at the end", () => { const all = next([], NOTHING, PLATFORM, 999); expect(all.length).toBe(POSTS.length); expect(new Set(all).size).toBe(all.length); });
+it("a topic you skip sinks", () => { const t = learn(learn(NOTHING, byId("043"), "like"), byId("037"), "skip"); expect(parts(byId("039"), t, []).topic).toBe(0); });
+it("closes a bubble for every kind of fan, and the calm feed opens it", () => { for (const c of CATS) { const a = play(c, PLATFORM), b = play(c, CALM), kinds = (x: typeof a) => new Set(x.slice(0, 12).map((p) => p.cat)).size; expect(kinds(b), c).toBeGreaterThanOrEqual(kinds(a)); expect(b.filter((p) => p.tricky).length, c).toBeLessThan(a.filter((p) => p.tricky).length); } });
+it("sees six of ten as a bubble", () => { const s = POSTS.filter((p) => p.cat === "sports").map((p) => p.id), o = POSTS.filter((p) => p.cat === "science").slice(0, 4).map((p) => p.id); expect(bubble([...o, ...s]).closed).toBe(true); expect(bubble(s).closed).toBe(false); });
+it("survives every dial at zero", () => { const z = { topic: 0, feeling: 0, grab: 0, fresh: 0, trust: 0, variety: 0 }; expect(rank(POSTS, NOTHING, z)[0].score).toBe(0); expect(play("sports", z)).toHaveLength(24); });
